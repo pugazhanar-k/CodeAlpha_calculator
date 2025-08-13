@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #1e1e1e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .calculator {
+      background: #2c2c2c;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+      width: 320px;
+    }
+
+    .display {
+      background: #000;
+      color: #0f0;
+      font-size: 2rem;
+      text-align: right;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      overflow-x: auto;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      padding: 20px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 10px;
+      background: #444;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background: #666;
+    }
+
+    .operator {
+      background: #f39c12;
+      color: #fff;
+    }
+
+    .operator:hover {
+      background: #e67e22;
+    }
+
+    .equals {
+      background: #27ae60;
+    }
+
+    .equals:hover {
+      background: #2ecc71;
+    }
+
+    .clear {
+      background: #c0392b;
+    }
+
+    .clear:hover {
+      background: #e74c3c;
+    }
+
+    .wide {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 400px) {
+      .calculator {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="buttons">
+    <button class="clear" onclick="clearDisplay()">C</button>
+    <button onclick="backspace()">⌫</button>
+    <button class="operator" onclick="appendOperator('%')">%</button>
+    <button class="operator" onclick="appendOperator('/')">÷</button>
+
+    <button onclick="appendNumber('7')">7</button>
+    <button onclick="appendNumber('8')">8</button>
+    <button onclick="appendNumber('9')">9</button>
+    <button class="operator" onclick="appendOperator('*')">×</button>
+
+    <button onclick="appendNumber('4')">4</button>
+    <button onclick="appendNumber('5')">5</button>
+    <button onclick="appendNumber('6')">6</button>
+    <button class="operator" onclick="appendOperator('-')">−</button>
+
+    <button onclick="appendNumber('1')">1</button>
+    <button onclick="appendNumber('2')">2</button>
+    <button onclick="appendNumber('3')">3</button>
+    <button class="operator" onclick="appendOperator('+')">+</button>
+
+    <button onclick="appendNumber('0')" class="wide">0</button>
+    <button onclick="appendNumber('.')">.</button>
+    <button class="equals" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+  const display = document.getElementById("display");
+  let currentInput = "";
+
+  function updateDisplay() {
+    display.textContent = currentInput || "0";
+  }
+
+  function appendNumber(num) {
+    currentInput += num;
+    updateDisplay();
+  }
+
+  function appendOperator(op) {
+    const lastChar = currentInput.slice(-1);
+    if ("+-*/%".includes(lastChar)) {
+      currentInput = currentInput.slice(0, -1) + op;
+    } else {
+      currentInput += op;
+    }
+    updateDisplay();
+  }
+
+  function clearDisplay() {
+    currentInput = "";
+    updateDisplay();
+  }
+
+  function backspace() {
+    currentInput = currentInput.slice(0, -1);
+    updateDisplay();
+  }
+
+  function calculate() {
+    try {
+      const result = eval(currentInput.replace(/÷/g, "/").replace(/×/g, "*"));
+      currentInput = result.toString();
+    } catch (e) {
+      currentInput = "Error";
+    }
+    updateDisplay();
+  }
+
+  // Keyboard support
+  document.addEventListener("keydown", (e) => {
+    const key = e.key;
+    if (!isNaN(key) || ".%".includes(key)) {
+      appendNumber(key);
+    } else if ("+-*/".includes(key)) {
+      appendOperator(key);
+    } else if (key === "Enter") {
+      e.preventDefault();
+      calculate();
+    } else if (key === "Backspace") {
+      backspace();
+    } else if (key === "Escape") {
+      clearDisplay();
+    }
+  });
+</script>
+
+</body>
+</html>
